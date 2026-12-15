@@ -214,6 +214,9 @@ function renderHome() {
       <img class="hero__logo" src="${resolveAsset('assets/logo-home.png')}" alt="NUCORRE BH" />
       <h1>Desafios Virtuais de Corrida</h1>
       <p>Escolha um desafio, acompanhe seu progresso e gere artes para compartilhar.</p>
+      <button type="button" class="btn btn-secondary hero__help" data-action="classification-help">
+        Como funciona a média
+      </button>
     </header>
     <section class="challenge-grid">${cards}</section>`;
 }
@@ -338,6 +341,8 @@ function bindEvents() {
   app.querySelectorAll('[data-action="open"]').forEach((btn) => {
     btn.addEventListener('click', () => navigate(`#/desafio/${btn.dataset.id}`));
   });
+
+  app.querySelector('[data-action="classification-help"]')?.addEventListener('click', openClassificationHelp);
 
   const homeBtn = app.querySelector('[data-action="home"]');
   homeBtn?.addEventListener('click', () => navigate('#/home'));
@@ -528,6 +533,20 @@ function openReport(challengeId) {
   document.body.classList.add('photo-editor-active');
 }
 
+function openClassificationHelp() {
+  const overlay = document.getElementById('help-overlay');
+  overlay?.classList.add('report--open');
+  overlay?.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('photo-editor-active');
+}
+
+function closeClassificationHelp() {
+  const overlay = document.getElementById('help-overlay');
+  overlay?.classList.remove('report--open');
+  overlay?.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('photo-editor-active');
+}
+
 function closeReport() {
   const overlay = document.getElementById('report-overlay');
   overlay?.classList.remove('report--open');
@@ -598,6 +617,10 @@ async function render() {
 
 window.addEventListener('hashchange', () => render());
 window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('help-close')?.addEventListener('click', closeClassificationHelp);
+  document.getElementById('help-overlay')?.addEventListener('click', (e) => {
+    if (e.target.id === 'help-overlay') closeClassificationHelp();
+  });
   document.getElementById('report-close')?.addEventListener('click', closeReport);
   document.getElementById('report-overlay')?.addEventListener('click', (e) => {
     if (e.target.id === 'report-overlay') closeReport();

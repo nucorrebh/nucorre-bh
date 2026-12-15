@@ -61,6 +61,24 @@ export const CHALLENGES = [
     },
     certificateLayout: 'default',
   },
+  {
+    id: 'desafio-4',
+    number: 4,
+    name: 'Igrejinha da Pampulha',
+    subtitle: 'Desafio Virtual · Pontos Turísticos',
+    cover: 'assets/desafios/desafio-4/cover.jpg',
+    coverMode: 'contain',
+    arte: 'assets/desafios/desafio-4/arte.jpg',
+    medalha: 'assets/desafios/desafio-4/medalha.png',
+    accent: '#ff6a00',
+    theme: {
+      bg: '#12141a',
+      orange: '#ff6a00',
+      blue: '#1d4e9f',
+      white: '#ffffff',
+    },
+    certificateLayout: 'default',
+  },
 ];
 
 export const LOGO_PATH = 'assets/logo.png';

@@ -38,7 +38,26 @@
         <p>CORRIDA · SAÚDE · AMIZADE — dados salvos apenas neste dispositivo.</p>
       </footer>
     </div>
-    <div id="toast" class="toast" role="status"></div>
+    <div id="help-overlay" class="report" aria-hidden="true" role="dialog" aria-labelledby="help-title">
+      <div class="report__sheet">
+        <p class="report-kicker">Classificação</p>
+        <h2 id="help-title">Como funciona a média</h2>
+        <div class="report-copy">
+          <p>A classificação compara o que você já correu com o ritmo de <strong>2 km por dia</strong> (150 km ÷ 75 dias).</p>
+          <p><strong>Esperado até hoje</strong> = 2 km × dias já decorridos.</p>
+          <p><strong>Proporção</strong> = km feitos ÷ km esperados.</p>
+          <p>Há uma tolerância de <strong>12%</strong>:</p>
+          <ul>
+            <li><strong>Abaixo da média:</strong> menos de 88% do esperado.</li>
+            <li><strong>Na média:</strong> entre 88% e 112% do esperado.</li>
+            <li><strong>Acima da média:</strong> mais de 112% do esperado.</li>
+          </ul>
+          <p>Exemplo com 30 dias: o esperado é <strong>60 km</strong>. Abaixo de 52,8 km fica abaixo da média. De 52,8 a 67,2 km fica na média. Acima de 67,2 km fica acima da média.</p>
+          <p>Se o desafio ainda não começou, a classificação fica na média.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="help-close">Fechar</button>
+      </div>
+    </div>
     <div id="report-overlay" class="report" aria-hidden="true" role="dialog" aria-labelledby="report-title">
       <div class="report__sheet">
         <div id="report-body"></div>
@@ -66,6 +85,6 @@
         </div>
       </div>
     </div>
-    <script type="module" src="js/app.js?v=3"></script>
+    <script type="module" src="js/app.js?v=5"></script>
   </body>
 </html>
