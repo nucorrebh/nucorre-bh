@@ -10,6 +10,7 @@ import {
   computeStats,
   clampKm,
   formatBr,
+  formatIso,
   classificationClass,
 } from './calculations.js';
 import {
@@ -40,6 +41,7 @@ let form = {
   startDate: '',
   km: '',
   kmToday: '',
+  completedOn: '',
   photoBlob: null,
   photoPreview: null,
 };
@@ -71,6 +73,7 @@ async function initFormFromDb(challengeId) {
       startDate: '',
       km: '',
       kmToday: '',
+      completedOn: '',
       photoBlob: null,
       photoPreview: null,
     };
@@ -81,6 +84,7 @@ async function initFormFromDb(challengeId) {
     startDate: record.startDate || '',
     km: record.km != null ? String(record.km) : '',
     kmToday: record.kmToday != null ? String(record.kmToday) : '',
+    completedOn: record.completedOn || '',
     photoBlob: record.photo || null,
     photoPreview: null,
   };
@@ -110,13 +114,20 @@ async function persist(challengeId, silent = false) {
   render();
   try {
     const endDate = computeEndDate(form.startDate);
+    const km = clampKm(form.km);
+    if (km >= CHALLENGE_RULES.totalKm) {
+      if (!form.completedOn) form.completedOn = formatIso(new Date());
+    } else {
+      form.completedOn = '';
+    }
     await saveParticipant({
       challengeId,
       name: form.name.trim(),
       startDate: form.startDate,
       endDate,
-      km: clampKm(form.km),
+      km,
       kmToday: clampKm(form.kmToday),
+      completedOn: form.completedOn,
       photo: form.photoBlob,
     });
     if (!silent) toast('Informações salvas neste dispositivo.');
@@ -246,6 +257,7 @@ function renderStatsPanel(stats) {
 
 function renderChallenge(challenge) {
   const stats = getStats();
+  const isCompleted = stats.kmDone >= stats.totalKm;
   const endDisplay = form.startDate
     ? formatBr(stats.endDate)
     : 'Informe a data de início';
@@ -254,9 +266,18 @@ function renderChallenge(challenge) {
     ? `<img src="${form.photoPreview}" alt="Sua foto" class="photo-preview" />`
     : `<div class="photo-preview photo-preview--empty">Nenhuma foto selecionada</div>`;
 
+  const completionBanner = isCompleted
+    ? `<div class="completion-banner" role="status">
+        <p class="completion-banner__eyebrow">Desafio concluído</p>
+        <p class="completion-banner__title">Parabéns! Você completou os ${stats.totalKm} km.</p>
+        <p class="completion-banner__meta">Início: ${formatBr(form.startDate)} · Conclusão: ${formatBr(form.completedOn || formatIso(new Date()))} · ${daysToComplete(form.startDate, form.completedOn || formatIso(new Date()))} dia(s)</p>
+        <p class="completion-banner__hint">Gere sua carta especial dourada com as informações da sua conquista.</p>
+      </div>`
+    : '';
+
   return `
     <header class="page-header">
-      <button type="button" class="btn btn-ghost" data-action="home">← Voltar aos desafios</button>
+      <button type="button" class="btn btn-ghost" data-action="home">? Voltar aos desafios</button>
       <div class="page-header__title">
         <img src="${resolveAsset(challenge.cover)}" alt="" class="page-header__thumb${challenge.coverMode === 'contain' ? ' page-header__thumb--poster' : ''}" />
         <div>
@@ -266,6 +287,8 @@ function renderChallenge(challenge) {
         </div>
       </div>
     </header>
+
+    ${completionBanner}
 
     <div class="layout-two-col">
       <form class="form-card" id="participant-form" novalidate>
@@ -306,16 +329,17 @@ function renderChallenge(challenge) {
           <p class="hint">Após escolher a imagem, ajuste o enquadramento antes de salvar.</p>
         </div>
         <div class="actions">
-          <button type="button" class="btn btn-primary" data-action="save">${state.saving ? 'Salvando…' : 'Salvar informações'}</button>
+          <button type="button" class="btn btn-primary" data-action="save">${state.saving ? 'Salvando...' : 'Salvar informações'}</button>
           <button type="button" class="btn btn-secondary" data-action="update">Atualizar dados</button>
-          <button type="button" class="btn btn-accent" data-action="generate">Gerar arte</button>
-          <button type="button" class="btn btn-secondary" data-action="report">Gerar relatório</button>
+          <button type="button" class="btn ${isCompleted ? 'btn-gold' : 'btn-accent'}" data-action="generate">${isCompleted ? 'Gerar carta especial dourada' : 'Gerar arte'}</button>
+          <button type="button" class="btn btn-secondary" data-action="report">Gerar relatério</button>
         </div>
         <button type="button" class="btn btn-danger-ghost" data-action="delete">Excluir cadastro deste desafio</button>
       </form>
       ${renderStatsPanel(stats)}
     </div>`;
 }
+
 
 function renderPreview(challenge) {
   const img = state.previewUrl
@@ -446,6 +470,7 @@ async function runDelete(challengeId) {
     startDate: '',
     km: '',
     kmToday: '',
+    completedOn: '',
     photoBlob: null,
     photoPreview: null,
   };
@@ -554,6 +579,15 @@ function closeReport() {
   document.body.classList.remove('photo-editor-active');
 }
 
+function daysToComplete(startIso, completedIso) {
+  if (!startIso || !completedIso) return 0;
+  const start = startIso.split('-').map(Number);
+  const end = completedIso.split('-').map(Number);
+  const a = new Date(start[0], start[1] - 1, start[2]);
+  const b = new Date(end[0], end[1] - 1, end[2]);
+  return Math.max(1, Math.floor((b - a) / 86400000) + 1);
+}
+
 async function runGenerate(challengeId) {
   const ch = getChallengeById(challengeId);
   if (!ch) return;
@@ -561,9 +595,26 @@ async function runGenerate(challengeId) {
     toast('Salve nome e data de início antes de gerar a arte.');
     return;
   }
+  // Garante data de conclusão quando o desafio foi concluído
+  const kmNow = clampKm(form.km);
+  if (kmNow >= CHALLENGE_RULES.totalKm && !form.completedOn) {
+    form.completedOn = formatIso(new Date());
+  }
   await persist(challengeId, true);
-  const stats = { ...getStats(), kmToday: clampKm(form.kmToday) };
-  toast('Gerando arte…');
+
+  const statsBase = getStats();
+  const completedOn = form.completedOn || (statsBase.kmDone >= statsBase.totalKm ? formatIso(new Date()) : '');
+  const stats = {
+    ...statsBase,
+    kmToday: clampKm(form.kmToday),
+    startDate: form.startDate,
+    endDate: statsBase.endDate,
+    completedOn,
+    daysToComplete: daysToComplete(form.startDate, completedOn),
+  };
+
+  const isCompleted = stats.kmDone >= stats.totalKm;
+  toast(isCompleted ? 'Gerando sua carta especial dourada...' : 'Gerando arte...');
   try {
     const canvas = await generateCertificate({
       challenge: ch,

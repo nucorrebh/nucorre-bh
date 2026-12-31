@@ -1,9 +1,9 @@
-import { LOGO_PATH } from './challenge-config.js';
+﻿import { LOGO_PATH } from './challenge-config.js';
 
-/** Layout de referência 1080×1920; EXPORT_SCALE define pixels do PNG baixado */
+/** Layout de referência 1080x1920; EXPORT_SCALE define pixels do PNG baixado */
 const W = 1080;
 const H = 1920;
-export const EXPORT_SCALE = 1.5; // 1620×2880 — aumente para 2 (2160×3840) se quiser ainda maior
+export const EXPORT_SCALE = 1.5; // 1620x2880
 export const ART_WIDTH = Math.round(W * EXPORT_SCALE);
 export const ART_HEIGHT = Math.round(H * EXPORT_SCALE);
 
@@ -20,7 +20,10 @@ function loadImage(src) {
 function coverDraw(ctx, img, dx, dy, dw, dh) {
   const ir = img.width / img.height;
   const dr = dw / dh;
-  let sw, sh, sx, sy;
+  let sw;
+  let sh;
+  let sx;
+  let sy;
   if (ir > dr) {
     sh = img.height;
     sw = sh * dr;
@@ -71,7 +74,7 @@ function drawPhoto(ctx, img, x, y, size, accent) {
   ctx.stroke();
 }
 
-/** Faixas verticais fixas — nada se sobrepõe */
+/** Faixas verticais fixas */
 const ZONES = {
   titleTop: 32,
   medalTop: 92,
@@ -110,14 +113,7 @@ function drawBackground(ctx, accent, challenge) {
   ctx.stroke();
 }
 
-function drawInfoPanel(ctx, {
-  challenge,
-  name,
-  stats,
-  accent,
-  y,
-  h,
-}) {
+function drawInfoPanel(ctx, { challenge, name, stats, accent, y, h }) {
   const x = ZONES.panelSide;
   const w = W - ZONES.panelSide * 2;
 
@@ -143,7 +139,7 @@ function drawInfoPanel(ctx, {
   ty += line + 4;
   ctx.fillStyle = accent;
   ctx.font = 'bold 34px Montserrat, sans-serif';
-  ctx.fillText(`${challenge.name} · 150K`, px, ty, innerW);
+  ctx.fillText(`${challenge.name} - 150K`, px, ty, innerW);
 
   ty += line;
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
@@ -176,9 +172,7 @@ function drawInfoPanel(ctx, {
   const rows = [
     `${stats.percent.toFixed(1)}% concluído`,
     `${stats.kmRemaining.toFixed(1)} km restantes`,
-    stats.daysRemaining > 0
-      ? `${stats.daysRemaining} dias restantes`
-      : 'Prazo encerrado',
+    stats.daysRemaining > 0 ? `${stats.daysRemaining} dias restantes` : 'Prazo encerrado',
   ];
   for (const row of rows) {
     ty += line - 6;
@@ -211,18 +205,222 @@ function drawInfoPanel(ctx, {
   ty += barH + 36;
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.font = '500 28px Montserrat, sans-serif';
-  ctx.fillText('NUCORRE BH · Corrida · Saúde · Amizade', px, ty, innerW);
+  ctx.fillText('NUCORRE BH - Corrida - Saúde - Amizade', px, ty, innerW);
+}
+
+function formatDateBr(iso) {
+  if (!iso || typeof iso !== 'string' || !iso.includes('-')) return '—';
+  const [y, m, d] = iso.split('-');
+  if (!y || !m || !d) return '—';
+  return `${d}/${m}/${y}`;
+}
+
+function calcDaysToComplete(startIso, completedIso) {
+  if (!startIso || !completedIso) return 0;
+  const s = startIso.split('-').map(Number);
+  const e = completedIso.split('-').map(Number);
+  if (s.length < 3 || e.length < 3) return 0;
+  const a = new Date(s[0], s[1] - 1, s[2]);
+  const b = new Date(e[0], e[1] - 1, e[2]);
+  const diff = Math.floor((b - a) / 86400000) + 1;
+  return Math.max(1, diff);
+}
+
+function drawGoldFrame(ctx, margin, radius) {
+  const x = margin;
+  const y = margin;
+  const w = W - margin * 2;
+  const h = H - margin * 2;
+  // outer glow
+  ctx.save();
+  ctx.shadowColor = 'rgba(232, 197, 106, 0.35)';
+  ctx.shadowBlur = 24;
+  ctx.strokeStyle = '#e8c56a';
+  ctx.lineWidth = 8;
+  roundRect(ctx, x, y, w, h, radius);
+  ctx.stroke();
+  ctx.restore();
+
+  // inner line
+  ctx.strokeStyle = 'rgba(232, 197, 106, 0.55)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, x + 20, y + 20, w - 40, h - 40, Math.max(8, radius - 10));
+  ctx.stroke();
+
+  // corner accents
+  const corners = [
+    [x + 10, y + 10, 1, 1],
+    [x + w - 10, y + 10, -1, 1],
+    [x + 10, y + h - 10, 1, -1],
+    [x + w - 10, y + h - 10, -1, -1],
+  ];
+  ctx.strokeStyle = '#f6e3a1';
+  ctx.lineWidth = 3;
+  corners.forEach(([cx, cy, sx, sy]) => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + sy * 44);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + sx * 44, cy);
+    ctx.stroke();
+  });
+}
+
+function drawGoldenLetter(ctx, { challenge, name, stats, medalha, logo, photoImg }) {
+  const gold = '#e8c56a';
+  const goldSoft = '#f6e3a1';
+  const goldDeep = '#a67c2d';
+  const ink = '#2a1c08';
+  const cream = '#fbf6e8';
+
+  // Background
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#3a2a10');
+  bg.addColorStop(0.35, '#1a1208');
+  bg.addColorStop(0.7, '#140e06');
+  bg.addColorStop(1, '#0b0804');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // subtle radial glow
+  const glow = ctx.createRadialGradient(W / 2, 520, 80, W / 2, 520, 620);
+  glow.addColorStop(0, 'rgba(232,197,106,0.18)');
+  glow.addColorStop(1, 'rgba(232,197,106,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  drawGoldFrame(ctx, 28, 36);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = goldSoft;
+  ctx.font = 'bold 46px Montserrat, sans-serif';
+  ctx.fillText('DESAFIO VIRTUAL CONCLUÍDO', W / 2, 104);
+
+  // Logo
+  const logoBox = fitImageInBox(logo, 420, 170);
+  const logoY = 140;
+  ctx.drawImage(logo, (W - logoBox.w) / 2, logoY, logoBox.w, logoBox.h);
+
+  // Medal
+  const medalBox = fitImageInBox(medalha, 580, 600);
+  const medalY = logoY + logoBox.h + 24;
+  ctx.drawImage(medalha, (W - medalBox.w) / 2, medalY, medalBox.w, medalBox.h);
+
+  // "100% CONCLUÍDO" seal
+  const sealY = medalY + medalBox.h - 10;
+  ctx.fillStyle = gold;
+  ctx.font = 'bold 54px "Bebas Neue", Montserrat, sans-serif';
+  ctx.fillText('100% CONCLUÍDO', W / 2, sealY + 54);
+  ctx.fillStyle = 'rgba(251,246,232,0.9)';
+  ctx.font = '600 26px Montserrat, sans-serif';
+  ctx.fillText(`${stats.totalKm} KM COMPLETADOS`, W / 2, sealY + 92);
+
+  // Info card
+  const cardY = sealY + 130;
+  const cardX = 72;
+  const cardW = W - 144;
+  const cardH = H - cardY - 72;
+
+  // card shadow
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = 30;
+  ctx.shadowOffsetY = 10;
+  roundRect(ctx, cardX, cardY, cardW, cardH, 28);
+  ctx.fillStyle = cream;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = goldDeep;
+  ctx.lineWidth = 3;
+  roundRect(ctx, cardX, cardY, cardW, cardH, 28);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(166,124,45,0.35)';
+  ctx.lineWidth = 1.5;
+  roundRect(ctx, cardX + 12, cardY + 12, cardW - 24, cardH - 24, 20);
+  ctx.stroke();
+
+  // photo overlaps top-right of card
+  if (photoImg) {
+    const pSize = 176;
+    drawPhoto(ctx, photoImg, cardX + cardW - pSize - 28, cardY - 60, pSize, gold);
+  }
+
+  // Name and challenge
+  ctx.textAlign = 'left';
+  ctx.fillStyle = goldDeep;
+  ctx.font = '700 22px Montserrat, sans-serif';
+  ctx.fillText('PARTICIPANTE', cardX + 48, cardY + 58);
+
+  ctx.fillStyle = ink;
+  ctx.font = 'bold 44px Montserrat, sans-serif';
+  const displayName = name || 'Participante';
+  const nameMaxW = photoImg ? cardW - 280 : cardW - 96;
+  ctx.fillText(displayName, cardX + 48, cardY + 108, nameMaxW);
+
+  ctx.fillStyle = goldDeep;
+  ctx.font = 'bold 30px Montserrat, sans-serif';
+  ctx.fillText(challenge.name, cardX + 48, cardY + 156, nameMaxW);
+
+  // divider
+  ctx.strokeStyle = 'rgba(166,124,45,0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cardX + 48, cardY + 186);
+  ctx.lineTo(cardX + cardW - 48, cardY + 186);
+  ctx.stroke();
+
+  // Info rows
+  const completedOn = stats.completedOn || stats.endDate || '';
+  const startDate = stats.startDate || '';
+  const days = stats.daysToComplete || calcDaysToComplete(startDate, completedOn);
+  const daysLabel = days === 1 ? '1 dia' : `${days} dias`;
+
+  const rows = [
+    ['Desafio', `${challenge.name} - ${stats.totalKm} km`],
+    ['Data de início', formatDateBr(startDate)],
+    ['Data de conclusão', formatDateBr(completedOn)],
+    ['Concluiu em', daysLabel],
+  ];
+
+  let rowY = cardY + 244;
+  const labelX = cardX + 48;
+  const valueX = cardX + cardW - 48;
+  rows.forEach(([label, value], idx) => {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#7a5a24';
+    ctx.font = '700 22px Montserrat, sans-serif';
+    ctx.fillText(label.toUpperCase(), labelX, rowY);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = ink;
+    ctx.font = 'bold 34px Montserrat, sans-serif';
+    ctx.fillText(String(value), valueX, rowY, cardW - 260);
+
+    rowY += 78;
+    if (idx < rows.length - 1) {
+      ctx.strokeStyle = 'rgba(166,124,45,0.15)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cardX + 48, rowY - 46);
+      ctx.lineTo(cardX + cardW - 48, rowY - 46);
+      ctx.stroke();
+    }
+  });
+
+  // footer message
+  ctx.textAlign = 'center';
+  ctx.fillStyle = goldDeep;
+  ctx.font = 'bold 24px Montserrat, sans-serif';
+  ctx.fillText('PARABÉNS PELA CONQUISTA!', W / 2, cardY + cardH - 72);
+  ctx.fillStyle = '#6b5a3a';
+  ctx.font = '500 22px Montserrat, sans-serif';
+  ctx.fillText('NUCORRE BH - Corrida - Saúde - Amizade', W / 2, cardY + cardH - 38);
 }
 
 /**
- * Gera PNG em alta resolução (ART_WIDTH × ART_HEIGHT).
+ * Gera PNG em alta resolução (ART_WIDTH x ART_HEIGHT).
  */
-export async function generateCertificate({
-  challenge,
-  name,
-  stats,
-  photoBlob,
-}) {
+export async function generateCertificate({ challenge, name, stats, photoBlob }) {
   const canvas = document.createElement('canvas');
   canvas.width = ART_WIDTH;
   canvas.height = ART_HEIGHT;
@@ -246,6 +444,12 @@ export async function generateCertificate({
   }
 
   drawBackground(ctx, accent, challenge);
+
+  const isCompleted = Number(stats.kmDone) >= Number(stats.totalKm);
+  if (isCompleted) {
+    drawGoldenLetter(ctx, { challenge, name, stats, medalha, logo, photoImg });
+    return canvas;
+  }
 
   ctx.textAlign = 'center';
   ctx.fillStyle = accent;

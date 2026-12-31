@@ -681,3 +681,53 @@ body.photo-editor-active {
     transform: translateY(0);
   }
 }
+/* Completion banner + golden action */
+.completion-banner {
+  background: linear-gradient(135deg, rgba(166, 124, 45, 0.22), rgba(232, 197, 106, 0.12));
+  border: 1px solid rgba(232, 197, 106, 0.55);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  margin: 0 0 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.completion-banner__eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e8c56a;
+}
+.completion-banner__title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #fbf6e8;
+  line-height: 1.25;
+}
+.completion-banner__meta {
+  margin: 0.45rem 0 0;
+  font-size: 0.92rem;
+  color: rgba(251, 246, 232, 0.9);
+}
+.completion-banner__hint {
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  color: rgba(232, 197, 106, 0.95);
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #f2d98a 0%, #d4a84a 45%, #b07a2a 100%);
+  color: #2a1c08;
+  border: 1px solid #f6e3a1;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(166, 124, 45, 0.35);
+}
+.btn-gold:hover,
+.btn-gold:focus-visible {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+.btn-gold:active {
+  transform: translateY(0);
+}
