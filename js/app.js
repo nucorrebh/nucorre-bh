@@ -209,7 +209,7 @@ function renderHome() {
         ${badge}
       </div>
       <div class="challenge-card__body">
-        <p class="challenge-card__eyebrow">${escapeHtml(c.subtitle)}</p>
+        ${c.subtitle ? `<p class="challenge-card__eyebrow">${escapeHtml(c.subtitle)}</p>` : ''}
         <h2>${escapeHtml(c.name)}</h2>
         <p class="challenge-card__meta">Meta fixa de ${CHALLENGE_RULES.totalKm} km em ${CHALLENGE_RULES.totalDays} dias</p>
         <button type="button" class="btn btn-primary" data-action="open" data-id="${c.id}">
@@ -281,7 +281,7 @@ function renderChallenge(challenge) {
       <div class="page-header__title">
         <img src="${resolveAsset(challenge.cover)}" alt="" class="page-header__thumb${challenge.coverMode === 'contain' ? ' page-header__thumb--poster' : ''}" />
         <div>
-          <p class="eyebrow">${escapeHtml(challenge.subtitle)}</p>
+          ${challenge.subtitle ? `<p class="eyebrow">${escapeHtml(challenge.subtitle)}</p>` : ''}
           <h1>${escapeHtml(challenge.name)}</h1>
           <p class="muted">Meta: ${CHALLENGE_RULES.totalKm} km · Prazo: ${CHALLENGE_RULES.totalDays} dias</p>
         </div>
