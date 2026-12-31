@@ -22,7 +22,7 @@ import {
   generateCertificate,
   canvasToBlob,
   downloadBlob,
-} from './certificate.js';
+} from './certificate.js?v=2';
 import { openPhotoEditor } from './photo-editor.js';
 import { pickPhrase } from './phrases.js';
 

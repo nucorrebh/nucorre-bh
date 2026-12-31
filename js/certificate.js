@@ -469,19 +469,9 @@ export async function generateCertificate({ challenge, name, stats, photoBlob })
   const photoY = ZONES.photoBandTop + (bandH - photoSize) / 2;
 
   const logoBandMaxW = photoX - ZONES.photoMarginX - 24;
-  const logoTargetH = (bandH - 10) * ZONES.logoBandFill;
-  let logoBox = fitImageInBox(logo, logoBandMaxW, logoTargetH);
-  if (logoBox.h < logoTargetH * 0.85) {
-    const boost = logoTargetH / logoBox.h;
-    let w = logoBox.w * boost;
-    let h = logoBox.h * boost;
-    if (w > logoBandMaxW) {
-      const fit = logoBandMaxW / w;
-      w *= fit;
-      h *= fit;
-    }
-    logoBox = { w, h };
-  }
+  // Logo proporcional ? foto do lado (um pouco menor que ela)
+  const logoTargetH = photoSize * 0.85;
+  const logoBox = fitImageInBox(logo, logoBandMaxW, logoTargetH);
   const logoX = ZONES.photoMarginX;
   const logoY = ZONES.photoBandTop + (bandH - logoBox.h) / 2;
   ctx.drawImage(logo, logoX, logoY, logoBox.w, logoBox.h);
