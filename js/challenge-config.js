@@ -13,9 +13,9 @@ export const CHALLENGES = [
     number: 1,
     name: 'Praça da Estação',
     subtitle: '',
-    cover: 'assets/desafios/desafio-1/cover.jpg',
+    cover: 'assets/desafios/desafio-1/cover.jpg?v=2',
     coverMode: 'contain',
-    arte: 'assets/desafios/desafio-1/arte.jpg',
+    arte: 'assets/desafios/desafio-1/arte.jpg?v=2',
     medalha: 'assets/desafios/desafio-1/medalha.png',
     accent: '#ff6600',
     theme: {
@@ -81,7 +81,7 @@ export const CHALLENGES = [
   },
 ];
 
-export const LOGO_PATH = 'assets/logo.png';
+export const LOGO_PATH = 'assets/logo.png?v=2';
 
 /** Caminhos corretos no GitHub Pages (subpasta do repositório). */
 export function resolveAsset(path) {
